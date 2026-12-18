@@ -29,16 +29,39 @@ HHKB の無刻印キーボードでのタイピングを習得するための、
 
 <img src="docs/settings.png" width="640" alt="DIPスイッチ設定の画面">
 
+## インストール
+
+1. [Releases](https://github.com/skido32/blankey/releases/latest) から `Blankey.zip` をダウンロードして展開する
+2. `Blankey.app` を「アプリケーション」フォルダに移動する
+3. `Blankey.app` を開く
+
+### 初回に「開発元を確認できない」と表示された場合
+
+Blankey は Apple の公証を受けていないため、初めて開くときに警告が表示されます。次の手順で開いてください（2回目からは通常どおり開けます）。
+
+- **macOS 15 Sequoia 以降**
+  1. 警告が出たら「完了」を押して閉じる
+  2. 「システム設定」→「プライバシーとセキュリティ」を開く
+  3. 下のほうにある「"Blankey"は Mac を保護するためにブロックされました」の横の「このまま開く」を押す
+  4. 確認の画面で「このまま開く」を押し、パスワードまたは Touch ID で許可する
+- **macOS 14 Sonoma 以前**
+  - Finder で `Blankey.app` を右クリックして「開く」を選び、確認の画面で「開く」を押す
+- **ターミナルを使う場合**
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Blankey.app
+  ```
+
 ## 動作環境
 
 - macOS 13 (Ventura) 以降
+- Apple シリコン搭載の Mac（配布版。Intel Mac はソースからビルドしてください）
 - Xcode または Command Line Tools（`swiftc` が使えること）
 
 ```sh
 xcode-select --install   # 未導入の場合
 ```
 
-## ビルドと起動
+## ソースからビルドする
 
 ```sh
 ./build.sh
@@ -47,6 +70,20 @@ open Blankey.app
 
 `Blankey.app` を `/Applications` にコピーすれば、通常のアプリとして使えます。
 ログイン時に自動起動したい場合は、「システム設定 > 一般 > ログイン項目」に追加してください。
+
+### 配布用の zip を作る
+
+```sh
+./release.sh
+```
+
+`dist/Blankey.zip` ができます。キーチェーンに「Developer ID Application」証明書があれば署名と Apple の公証まで行い、なければ署名なし（アドホック署名のみ）で作ります。
+
+署名・公証する場合は、初回のみ公証用の認証情報を保存しておきます。
+
+```sh
+xcrun notarytool store-credentials "blankey-notary"
+```
 
 ## 使い方
 
@@ -68,6 +105,7 @@ open Blankey.app
 | `main.swift` | アプリ本体（SwiftUI + AppKit） |
 | `Info.plist` | アプリ設定（Dock にアイコンを出さない `LSUIElement` など） |
 | `build.sh` | `swiftc` でコンパイルし `.app` を組み立てるスクリプト |
+| `release.sh` | 配布用の zip を作るスクリプト（証明書があれば署名・公証も行う） |
 | `LICENSE` | ライセンス（MIT） |
 | `docs/` | README 用の画像（スクリーンショット、アイコン） |
 
